@@ -1,0 +1,4 @@
+module NAMBridge {
+    header "NAMBridge.h"
+    export *
+}

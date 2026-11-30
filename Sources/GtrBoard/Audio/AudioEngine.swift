@@ -132,6 +132,7 @@ final class AudioEngine: @unchecked Sendable {
     private var currentSettings = BoardSettings.defaultBoard()
     /// User IR staged for the next start. Guarded by `operationLock` because
     /// the UI can import a file while the engine is being started.
+    private var pendingNAM: URL?
     private var pendingCustomIR: (samples: [Float], sampleRate: Double)?
     private var generation = 0
     private var stopRequested = false
@@ -246,6 +247,12 @@ final class AudioEngine: @unchecked Sendable {
         processor.update(settings: currentSettings, transition: transition)
     }
 
+    func setNAM(url: URL?) {
+        operationLock.lock()
+        pendingNAM = url
+        operationLock.unlock()
+    }
+
     /// Stages a user impulse response. The processor builds its kernels on the
     /// next `prepare`, which happens during a start; callers restart the engine
     /// so the new cab is audible immediately.
@@ -317,6 +324,7 @@ final class AudioEngine: @unchecked Sendable {
 
             operationLock.lock()
             let stagedIR = pendingCustomIR
+            let stagedNAM = pendingNAM
             operationLock.unlock()
             if let stagedIR {
                 processor.setCustomImpulseResponse(
@@ -325,6 +333,7 @@ final class AudioEngine: @unchecked Sendable {
                 )
             }
 
+            try processor.loadNAM(at: stagedNAM, sampleRate: sampleRate)
             processor.prepare(sampleRate: sampleRate, maxFrames: maxFrames)
             processor.update(settings: currentSettings)
 

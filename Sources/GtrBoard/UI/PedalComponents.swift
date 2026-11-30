@@ -224,6 +224,8 @@ struct PedalCard: View {
     /// The AUv3 has no safe way to rebuild its convolution kernels while the
     /// host is rendering, so its IR menu only lists the built-in cabs.
     var allowsCustomIR: Bool = true
+    var onChooseNAM: (() -> Void)? = nil
+    var namName: String? = nil
 
     @State private var hovering = false
 
@@ -256,6 +258,15 @@ struct PedalCard: View {
 
             if unit.kind == .ir {
                 irModelSelector
+            }
+            if let onChooseNAM {
+                Button(action: onChooseNAM) {
+                    Label(namName ?? "Load model…", systemImage: "waveform")
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .help(namName ?? "Load a NAM model")
+                .controlSize(.small)
             }
 
             LazyVGrid(

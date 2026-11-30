@@ -45,6 +45,9 @@ struct ContentView: View {
         .sheet(isPresented: $model.isShowingPresets) {
             PresetBrowserView(model: model)
         }
+        .sheet(isPresented: $model.isShowingModels) {
+            CaptureLibraryView(model: model)
+        }
         .sheet(isPresented: $model.isShowingSavePreset) {
             SavePresetSheet(model: model)
         }

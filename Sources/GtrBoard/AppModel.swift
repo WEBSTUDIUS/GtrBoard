@@ -102,6 +102,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var guardStatus: FeedbackGuardStatus = .idle
     /// File name of the imported user IR, if any.
     @Published private(set) var customIRName: String?
+    @Published private(set) var namName: String?
+    @Published var isShowingModels = false
+    @Published private(set) var modelImportError: String?
 
     /// Whether the user wants audio running. Persisted across launches.
     @Published private(set) var isEnabled: Bool
@@ -142,6 +145,8 @@ final class AppModel: ObservableObject {
         static let bankB = "gtrboard.bankB.v1"
         static let activeBank = "gtrboard.activeBank.v1"
         static let recordBitDepth = "gtrboard.recordBitDepth"
+        static let nam = "gtrboard.namFile"
+        static let namName = "gtrboard.namName"
         static let customIR = "gtrboard.customIR"
     }
 
@@ -186,6 +191,14 @@ final class AppModel: ObservableObject {
             if let file = try? ImpulseResponseFile.load(url: url) {
                 customIRName = storedIR
                 engine.setCustomImpulseResponse(samples: file.samples, sampleRate: file.sampleRate)
+            }
+        }
+
+        if let model = defaults.string(forKey: Keys.nam) {
+            let url = Self.namDirectory.appendingPathComponent(model)
+            if FileManager.default.fileExists(atPath: url.path) {
+                namName = defaults.string(forKey: Keys.namName) ?? model
+                engine.setNAM(url: url)
             }
         }
 
@@ -473,6 +486,10 @@ final class AppModel: ObservableObject {
     // MARK: - Board edits
 
     func setUnitEnabled(_ kind: FXKind, _ enabled: Bool) {
+        if kind == .nam, enabled, namName == nil {
+            isShowingModels = true
+            return
+        }
         settings.setEnabled(enabled, for: kind)
         // Two speaker sims in series sound like a blanket over the amp. When
         // the IR pedal is switched on by hand, retire the analogue cabinet;
@@ -573,6 +590,57 @@ final class AppModel: ObservableObject {
         return support.appendingPathComponent("GtrBoard/IRs", isDirectory: true)
     }
 
+    private static var namDirectory: URL {
+        impulseResponseDirectory.deletingLastPathComponent()
+            .appendingPathComponent("NAM", isDirectory: true)
+    }
+
+    func importNAM(includesCabinet: Bool) {
+        let panel = NSOpenPanel()
+        panel.title = includesCabinet ? "Load NAM Amp + Cab" : "Load NAM Amp"
+        panel.allowedContentTypes = [UTType(filenameExtension: "nam") ?? .data]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let source = panel.url else { return }
+
+        modelImportError = nil
+        let store = FileManager.default
+        let directory = Self.namDirectory
+        let destination = directory.appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("nam")
+        do {
+            guard source.pathExtension.lowercased() == "nam" else {
+                modelImportError = "Choose a .nam file."
+                return
+            }
+            try store.createDirectory(at: directory, withIntermediateDirectories: true)
+            try store.copyItem(at: source, to: destination)
+            try BoardProcessor.validateNAM(at: destination)
+        } catch {
+            try? store.removeItem(at: destination)
+            modelImportError = error.localizedDescription
+            return
+        }
+
+        namName = source.lastPathComponent
+        let defaults = UserDefaults.standard
+        defaults.set(destination.lastPathComponent, forKey: Keys.nam)
+        defaults.set(namName, forKey: Keys.namName)
+        engine.setNAM(url: destination)
+        restartAudioIfNeeded()
+
+        var board = settings.sanitized()
+        board.setEnabled(false, for: .amp)
+        board.setEnabled(true, for: .nam)
+        if includesCabinet {
+            board.setEnabled(false, for: .cabinet)
+            board.setEnabled(false, for: .ir)
+        }
+        settings = board
+        isShowingModels = false
+        showToast("NAM loaded: \(source.lastPathComponent)")
+    }
+
     /// Imports a WAV impulse response, enables the IR pedal and turns the
     /// analogue cabinet off so the two do not stack.
     func importImpulseResponse() {
@@ -585,6 +653,7 @@ final class AppModel: ObservableObject {
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
+        modelImportError = nil
         do {
             let file = try ImpulseResponseFile.load(url: url)
             guard !file.samples.isEmpty,
@@ -612,13 +681,18 @@ final class AppModel: ObservableObject {
             settings.setEnabled(false, for: .cabinet)
             restartAudioIfNeeded()
 
+            isShowingModels = false
             showToast(String(
                 format: "IR loaded: %@ · %.0f ms",
                 url.lastPathComponent,
                 file.duration * 1_000
             ))
         } catch {
-            showToast(error.localizedDescription)
+            if isShowingModels {
+                modelImportError = error.localizedDescription
+            } else {
+                showToast(error.localizedDescription)
+            }
         }
     }
 

@@ -140,6 +140,7 @@ public final class BoardProcessor: @unchecked Sendable {
         case .boost: return BoostNode()
         case .overdrive, .distortion, .fuzz: return DriveNode(kind: kind)
         case .amp: return AmpNode()
+        case .nam: return NAMNode()
         case .cabinet: return CabinetNode()
         case .ir: return IRCabinetNode()
         case .chorus: return ChorusNode()
@@ -156,18 +157,18 @@ public final class BoardProcessor: @unchecked Sendable {
     /// the value is right before the first render callback has run.
     public var latencyFrames: Int {
         var irEnabled = false
+        var namEnabled = false
         os_unfair_lock_lock(lock)
-        if let irIndex = Self.nodeIndices[.ir] {
-            for slot in 0..<min(sharedChainCount, Self.maxUnits) where sharedEnabled[slot] {
-                if Int(sharedOrder[slot]) == irIndex {
-                    irEnabled = true
-                    break
-                }
-            }
+        for slot in 0..<min(sharedChainCount, Self.maxUnits) where sharedEnabled[slot] {
+            let node = Int(sharedOrder[slot])
+            irEnabled = irEnabled || node == Self.nodeIndices[.ir]
+            namEnabled = namEnabled || node == Self.nodeIndices[.nam]
         }
         os_unfair_lock_unlock(lock)
-        return chains[activeChain].limiter.latencyFrames
+        let chain = chains[activeChain]
+        return chain.limiter.latencyFrames
             + (irEnabled ? IRCabinetNode.latencyFrames : 0)
+            + (namEnabled ? chain.nam?.latencyFrames ?? 0 : 0)
     }
 
     /// Sample rate of the current session.
@@ -269,6 +270,18 @@ public final class BoardProcessor: @unchecked Sendable {
         incomingChain = 1
         crossfadeActive = false
         crossfadeProgress = 0
+    }
+
+    /// Validates a capture before it is copied into the local library.
+    public static func validateNAM(at url: URL) throws {
+        try NAMNode.validate(url: url)
+    }
+
+    /// Loads a capture into both chains while audio is stopped.
+    public func loadNAM(at url: URL?, sampleRate: Double) throws {
+        for chain in chains {
+            try chain.nam?.load(url, sampleRate: sampleRate)
+        }
     }
 
     /// Stages a user impulse response for the next `prepare` call. The
@@ -460,6 +473,7 @@ public final class BoardProcessor: @unchecked Sendable {
 
 private final class BoardChain {
     let nodes: [FXNode]
+    let nam: NAMNode?
     let equalizer = GraphicEQNode()
     let limiter = LimiterNode()
 
@@ -477,7 +491,9 @@ private final class BoardChain {
     var bypassMix = Smoothed(1)
 
     init() {
-        nodes = FXKind.allCases.map { BoardProcessor.makeNode(for: $0) }
+        let catalogue = FXKind.allCases.map { BoardProcessor.makeNode(for: $0) }
+        nodes = catalogue
+        nam = FXKind.allCases.firstIndex(of: .nam).flatMap { catalogue[$0] as? NAMNode }
 
         params = .allocate(capacity: BoardProcessor.maxUnits * BoardProcessor.maxParams)
         order = .allocate(capacity: BoardProcessor.maxUnits)

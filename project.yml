@@ -39,8 +39,14 @@ targets:
     type: framework
     platform: macOS
     sources:
+      - path: Sources/NAMBridge/NAMBridge.cpp
+      - path: Sources/NAMBridge/Vendor/NAM
+        excludes: ["**/*.h"]
       - path: Sources/BoardCore
-        excludes: [IRs]
+        excludes: [IRs, NAMNotices]
+      - path: Sources/BoardCore/NAMNotices
+        type: folder
+        buildPhase: resources
       - path: Sources/BoardCore/IRs
         type: folder
         buildPhase: resources
@@ -48,6 +54,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.andreyilin.gtrboard.boardcore
         PRODUCT_NAME: BoardCore
+        CLANG_CXX_LANGUAGE_STANDARD: c++20
+        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/Sources/NAMBridge/include"
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Sources/NAMBridge/include"
+          - "$(SRCROOT)/Sources/NAMBridge/Vendor/Dependencies/eigen"
+          - "$(SRCROOT)/Sources/NAMBridge/Vendor/Dependencies/nlohmann"
+        GCC_PREPROCESSOR_DEFINITIONS: ["$(inherited)", EIGEN_MPL2_ONLY, NAM_ENABLE_A2_FAST]
         DEFINES_MODULE: YES
         SKIP_INSTALL: YES
         GENERATE_INFOPLIST_FILE: YES
@@ -68,6 +81,7 @@ targets:
         INFOPLIST_FILE: Plugin/AU/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.andreyilin.gtrboard.pluginhost.au
         PRODUCT_NAME: GtrBoardAU
+        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/Sources/NAMBridge/include"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks"

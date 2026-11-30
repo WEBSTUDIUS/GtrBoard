@@ -36,6 +36,7 @@ public enum FXKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case distortion
     case fuzz
     case amp
+    case nam
     case cabinet
     case ir
     case chorus
@@ -59,7 +60,7 @@ public enum FXKind: String, Codable, CaseIterable, Identifiable, Sendable {
     /// modulation → time effects.
     public static let defaultChain: [FXKind] = [
         .gate, .compressor, .boost, .overdrive, .distortion, .fuzz,
-        .amp, .cabinet, .ir,
+        .amp, .nam, .cabinet, .ir,
         .chorus, .flanger, .phaser, .tremolo,
         .delay, .reverb
     ]
@@ -239,6 +240,19 @@ public enum FXCatalog {
                       choices: ["Clean", "Crunch", "Lead", "High Gain"])
                 ],
                 defaultEnabled: true
+            ),
+            FXDescriptor(
+                kind: .nam,
+                name: "Neural Amp Modeler",
+                shortName: "NAM",
+                subtitle: "Amplifier and rig captures",
+                category: .amp,
+                colorHex: 0xA78BFA,
+                parameters: [
+                    p("input", "Input", -24...24, 0, .decibels),
+                    p("output", "Output", -24...24, 0, .decibels)
+                ],
+                defaultEnabled: false
             ),
             FXDescriptor(
                 kind: .cabinet,

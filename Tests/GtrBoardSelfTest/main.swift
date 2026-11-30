@@ -396,9 +396,9 @@ func writeWAV(_ samples: [Double], sampleRate: Double, to path: String) {
 // MARK: - Catalogue
 
 print("▸ Catalogue")
-expect(FXKind.allCases.count == 15, "fifteen effect kinds")
-expect(FXKind.defaultChain.count == 15, "default chain contains every kind")
-expect(Set(FXKind.defaultChain).count == 15, "default chain has no duplicates")
+expect(FXKind.allCases.count == 16, "sixteen effect kinds")
+expect(FXKind.defaultChain.count == 16, "default chain contains every kind")
+expect(Set(FXKind.defaultChain).count == 16, "default chain has no duplicates")
 
 for kind in FXKind.allCases {
     let descriptor = kind.descriptor
@@ -430,20 +430,58 @@ for kind in FXKind.allCases {
            "\(kind.rawValue) clamps above maximum")
 }
 
+// MARK: - Local NAM import and rendering
+
+print("▸ NAM")
+do {
+    let url = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString).appendingPathExtension("nam")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let fixture = """
+        {"version":"0.7.0","architecture":"Linear","sample_rate":48000,
+         "config":{"receptive_field":1,"bias":false},"weights":[0.5]}
+        """
+    try Data(fixture.utf8).write(to: url)
+    try BoardProcessor.validateNAM(at: url)
+    var board = enabling(.nam, in: bareBoard(), [:])
+    board.limiter = false
+    for rate in [44_100.0, 48_000, 96_000] {
+        let processor = makeProcessor(board, sampleRate: rate)
+        try processor.loadNAM(at: url, sampleRate: rate)
+        let signal = sine(frequency: 440, amplitude: 0.25, seconds: 0.2, sampleRate: rate)
+        let output = render(processor, left: signal, right: signal.map { -$0 }, blockSize: 511)
+        expectFinite(output.left + output.right, "NAM renders finite stereo at \(rate) Hz")
+        expectClose(rms(Array(output.left.suffix(4_000))), 0.25 * 0.5 / sqrt(2), 0.002,
+                    "NAM changes the signal at \(rate) Hz")
+        expectClose(peak(zip(output.left, output.right).map(+)), 0, 1e-7,
+                    "NAM preserves independent channel polarity at \(rate) Hz")
+    }
+
+    try Data("invalid NAM".utf8).write(to: url)
+    do {
+        try BoardProcessor.validateNAM(at: url)
+        expect(false, "NAM import rejects an invalid model")
+    } catch {
+        expect(true, "NAM import rejects an invalid model")
+    }
+} catch {
+    expect(false, "NAM fixture could not be prepared: \(error)")
+}
+
 // MARK: - Board + presets
 
 print("▸ Board and presets")
 let defaultBoard = BoardSettings.defaultBoard().sanitized()
-expect(defaultBoard.units.count == 15, "default board contains every pedal")
-expect(Set(defaultBoard.units.map(\.kind)).count == 15, "default board has one unit per kind")
+expect(defaultBoard.units.count == 16, "default board contains every pedal")
+expect(Set(defaultBoard.units.map(\.kind)).count == 16, "default board has one unit per kind")
 expect(defaultBoard.masterVolume >= BoardSettings.masterRange.lowerBound, "master volume is in range")
 
 var shuffled = defaultBoard
 shuffled.units.shuffle()
 shuffled.units.append(FXUnit(kind: .delay))
 let cleaned = shuffled.sanitized()
-expect(cleaned.units.count == 15, "sanitising removes duplicates and restores missing kinds")
-expect(Set(cleaned.units.map(\.kind)).count == 15, "sanitised board still has every kind")
+expect(cleaned.units.count == 16, "sanitising removes duplicates and restores missing kinds")
+expect(Set(cleaned.units.map(\.kind)).count == 16, "sanitised board still has every kind")
 
 expect(BuiltInPresets.all.count >= 18, "at least eighteen factory presets")
 var presetIDs = Set<String>()
@@ -451,7 +489,7 @@ for preset in BuiltInPresets.all {
     expect(!preset.name.isEmpty, "preset has a name")
     expect(preset.isBuiltIn, "\(preset.name) is marked built-in")
     expect(presetIDs.insert(preset.id).inserted, "\(preset.name) id is unique")
-    expect(preset.settings.units.count == 15, "\(preset.name) has a full chain")
+    expect(preset.settings.units.count == 16, "\(preset.name) has a full chain")
     expect(preset.settings.sanitized() == preset.settings, "\(preset.name) is already sanitised")
     expect(!preset.gear.isEmpty, "\(preset.name) documents its gear")
     expect(!preset.notes.isEmpty, "\(preset.name) has notes")

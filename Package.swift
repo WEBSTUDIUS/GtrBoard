@@ -21,9 +21,20 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "NAMBridge",
+            exclude: ["Vendor/README.md"],
+            cxxSettings: [
+                .headerSearchPath("Vendor/Dependencies/eigen"),
+                .headerSearchPath("Vendor/Dependencies/nlohmann"),
+                .define("EIGEN_MPL2_ONLY"),
+                .define("NAM_ENABLE_A2_FAST")
+            ]
+        ),
+        .target(
             name: "BoardCore",
+            dependencies: ["NAMBridge"],
             path: "Sources/BoardCore",
-            resources: [.copy("IRs")]
+            resources: [.copy("IRs"), .copy("NAMNotices")]
         ),
         .executableTarget(
             name: "GtrBoard",
@@ -35,5 +46,6 @@ let package = Package(
             dependencies: ["BoardCore"],
             path: "Tests/GtrBoardSelfTest"
         )
-    ]
+    ],
+    cxxLanguageStandard: .cxx20
 )

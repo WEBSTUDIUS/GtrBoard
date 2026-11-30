@@ -251,7 +251,7 @@ public final class GtrBoardAudioUnit: AUAudioUnit, @unchecked Sendable {
         var groups: [AUParameterNode] = []
         var address: UInt64 = 0
 
-        for kind in FXKind.allCases {
+        for kind in FXKind.allCases where kind != .nam {
             var parameters: [AUParameter] = []
             for descriptor in kind.descriptor.parameters {
                 let identifier = "\(kind.rawValue)_\(descriptor.id)"

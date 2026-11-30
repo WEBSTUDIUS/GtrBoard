@@ -93,7 +93,12 @@ public struct BoardSettings: Codable, Equatable, Sendable {
             ordered.append(unit.sanitized())
         }
         for kind in FXKind.defaultChain where !seen.contains(kind) {
-            ordered.append(FXUnit(kind: kind).sanitized())
+            let unit = FXUnit(kind: kind)
+            if kind == .nam, let amp = ordered.firstIndex(where: { $0.kind == .amp }) {
+                ordered.insert(unit, at: amp + 1)
+            } else {
+                ordered.append(unit)
+            }
         }
 
         var copy = self

@@ -20,6 +20,9 @@ struct BoardView: View {
                 Text("\(units.filter(\.enabled).count) of \(units.count) engaged")
                     .font(Theme.monoSmall)
                     .foregroundStyle(Theme.faint)
+                PillButton(title: "Models", systemName: "waveform") {
+                    model.isShowingModels = true
+                }
                 PillButton(
                     title: "Reset chain",
                     systemName: "arrow.triangle.2.circlepath",
@@ -47,7 +50,11 @@ struct BoardView: View {
                             onImportIR: unit.kind == .ir ? {
                                 model.importImpulseResponse()
                             } : nil,
-                            customIRName: model.customIRName
+                            customIRName: model.customIRName,
+                            onChooseNAM: unit.kind == .nam ? {
+                                model.isShowingModels = true
+                            } : nil,
+                            namName: model.namName
                         )
 
                         if index < units.count - 1 {

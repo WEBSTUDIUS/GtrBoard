@@ -144,13 +144,14 @@ struct PluginBoardView: View {
     }
 
     private var board: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let units = model.settings.units.filter { $0.kind != .nam }
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
-                ForEach(Array(model.settings.units.enumerated()), id: \.element.id) { index, unit in
+                ForEach(Array(units.enumerated()), id: \.element.id) { index, unit in
                     PedalCard(
                         unit: unit,
                         position: index,
-                        total: model.settings.units.count,
+                        total: units.count,
                         onToggle: {
                             model.setUnitEnabled(unit.kind, !unit.enabled)
                         },
@@ -158,14 +159,19 @@ struct PluginBoardView: View {
                             model.setParameter(unit.kind, parameter, value)
                         },
                         onMove: { offset in
-                            model.moveUnit(unit.kind, by: offset)
+                            let target = units[index + offset].kind
+                            let order = model.settings.units.map(\.kind)
+                            if let sourceIndex = order.firstIndex(of: unit.kind),
+                               let targetIndex = order.firstIndex(of: target) {
+                                model.moveUnit(unit.kind, by: targetIndex - sourceIndex)
+                            }
                         },
                         onImportIR: nil,
                         customIRName: nil,
                         allowsCustomIR: false
                     )
 
-                    if index < model.settings.units.count - 1 {
+                    if index < units.count - 1 {
                         CableConnector(tint: Theme.color(for: unit.kind))
                     }
                 }
