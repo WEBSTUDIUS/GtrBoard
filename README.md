@@ -14,7 +14,7 @@ A/B-банки, кроссфейд между пресетами и меню-б�
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](#build)
 [![Tests](https://img.shields.io/badge/tests-1118%20passing-2ea043)](#tests)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-8b5cf6)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-8b5cf6)](CHANGELOG.md)
 [![CI](https://github.com/WEBSTUDIUS/GtrBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/WEBSTUDIUS/GtrBoard/actions/workflows/ci.yml)
 
 <p><b>Русский</b> · <a href="README.en.md">🇬🇧 English</a></p>
@@ -94,7 +94,7 @@ GtrBoard — самостоятельное macOS-приложение для г
 
 ### 1. Соберите приложение
 
-> **Готовая сборка:** [GtrBoard 0.5.1 для macOS (Apple Silicon), zip](https://github.com/WEBSTUDIUS/GtrBoard/releases/latest).
+> **Готовая сборка:** [GtrBoard 0.6.0 для macOS (Apple Silicon), zip](https://github.com/WEBSTUDIUS/GtrBoard/releases/latest).
 > Распакуйте `.app` и откройте. Сборка ad-hoc; если Gatekeeper ругается —
 > правый клик → **Open**.
 

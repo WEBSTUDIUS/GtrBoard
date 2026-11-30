@@ -17,7 +17,7 @@ preset crossfades and a menu-bar controller.
 [![Tests](https://img.shields.io/badge/tests-1118%20passing-2ea043)](#tests)
 [![CI](https://github.com/WEBSTUDIUS/GtrBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/WEBSTUDIUS/GtrBoard/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-8b5cf6)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-8b5cf6)](CHANGELOG.md)
 
 [Quick start](#quickstart) · [AI presets](#ai-presets) · [Recording](#record) ·
 [Build](#build) · [Architecture](#architecture)
@@ -93,7 +93,7 @@ to play.
 
 ### 1. Build the app
 
-> **Prebuilt:** [GtrBoard 0.5.1 for macOS (Apple Silicon), zip](https://github.com/WEBSTUDIUS/GtrBoard/releases/latest).
+> **Prebuilt:** [GtrBoard 0.6.0 for macOS (Apple Silicon), zip](https://github.com/WEBSTUDIUS/GtrBoard/releases/latest).
 > Unzip the `.app` and open it. The build is ad-hoc signed; if Gatekeeper
 > complains, right-click → **Open**.
 

@@ -1,22 +1,11 @@
-## GtrBoard 0.5.1
+## GtrBoard 0.6.0
 
-В меню **IR Cabinet → Cabinet** появились четыре измеренных импульса
-из Jester’s Brutal Pack от Bastian Karschewski.
+В standalone-приложении появился блок **Neural Amp Modeler** с регуляторами входа и выхода. Откройте **Models** над педалбордом, чтобы загрузить локальный файл `.nam`.
 
-| Импульс | Динамик и микрофон |
-| --- | --- |
-| Jester · Cookie Monster | Celestion V30 · SM57 |
-| Jester · Cathode Ray Fleshburn | Celestion V30 · SM57, альтернативный замер |
-| Jester · Darth Genocider | Eminence DV-77 · SM57 |
-| Jester · V30 + DV-77 | V30 и DV-77 · два SM57 |
+- **Load NAM Amp** заменяет встроенный усилитель и сохраняет настройки Cabinet и IR.
+- **Load NAM Amp + Cab** загружает захват усилителя с кабинетом в один блок и отключает Cabinet и IR.
+- **Load Cabinet IR** загружает отдельный импульс `.wav`. **Browse Tone3000** открывает каталог в браузере, где модель можно скачать вручную.
 
-Импульсы включены в сборку и доступны без загрузки файлов. В библиотеке
-теперь 16 кабинетов и отдельный **Custom WAV**. Для A/B с новым
-**Enter Sandman IR · EQ** начните с **Cookie Monster**.
+Последняя загруженная модель сохраняется локально. Импорт NAM доступен в standalone-приложении.
 
-[Оригинальный пак](https://www.jester-dyne-productions.com/brutal-ir-pack/)
-выпущен под CC0 1.0. [Сборка AUv3 для Logic Pro и GarageBand](https://github.com/WEBSTUDIUS/GtrBoard/blob/v0.5.1/Plugin/README.md)
-использует те же импульсы.
-
-Скачайте `GtrBoard-0.5.1.zip`, распакуйте и перенесите приложение в
-Applications. Требования: macOS 14+, Apple Silicon (arm64).
+Скачайте `GtrBoard-0.6.0.zip`, распакуйте и перенесите приложение в Applications. Требуется Apple Silicon и macOS 14 или новее.

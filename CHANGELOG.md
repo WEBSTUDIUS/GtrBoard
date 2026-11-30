@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-11-30
+
+- Локальная загрузка моделей Neural Amp Modeler (`.nam`) в standalone.
+- Режим Amp сохраняет настройки кабинета, а Amp + Cab отключает Cabinet и IR.
+- Окно Models объединяет загрузку NAM, импорт WAV IR и ссылку на каталог Tone3000.
+
 ## 0.5.1 — 2026-11-26
 
 - Четыре измеренных IR из Jester’s Brutal Pack (CC0) в меню IR Cabinet.
